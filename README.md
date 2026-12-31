@@ -4,8 +4,8 @@ A nostalgic, interactive **1970s Marantz Hi-Fi Stack** built in **Node-RED** usi
 
 Switch seamlessly between the **Marantz 2100L Stereo Tuner** and the **Marantz 5025B Cassette Deck** using the top `SELECTOR` buttons!
 
-![Marantz 2100L Stereo Tuner](screenshot-tuner.png)
-marantz_tapedeck.png
+![Marantz 2100L Stereo Tuner](marantz_tuner.png)
+![Marantz 2100L Stereo Tuner](marantz_tapedeck.png)
 
 ## ✨ Features
 - **Input Selector & Master Power:** Switch smoothly between `FM TUNER` and `TAPE / DECK` without overlapping audio, plus a `POWER` switch with Screen Wake Lock support.
