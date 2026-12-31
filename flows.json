@@ -1,0 +1,512 @@
+[
+    {
+        "id": "11c0980bbc4b7a1c",
+        "type": "tab",
+        "label": "Marantz Radio&Deck",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "dccc6c45a94d88ae",
+        "type": "ui-template",
+        "z": "11c0980bbc4b7a1c",
+        "group": "ef7b0cdeca2f55cd",
+        "page": "",
+        "ui": "",
+        "name": "Marantz",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n    <div class=\"marantz-combo-chassis\" :class=\"{ 'system-off': !isAan }\">\n        <!-- BOVENSTE BALK: MARANTZ LOGO, BRONKEUZE (TUNER / TAPE) & STATUS -->\n        <div class=\"combo-top-bar\">\n            <div class=\"marantz-logo\">marantz<span class=\"reg-mark\">®</span></div>\n\n            <!-- INPUT SELECTOR KNOPPEN -->\n            <div class=\"source-selector-group\">\n                <span class=\"selector-caption\">SELECTOR</span>\n                <button class=\"source-btn\" \n                        :class=\"{ active: isAan && bron === 'tuner' }\" \n                        @click=\"kiesBron('tuner')\">\n                    <span class=\"src-led\"></span>\n                    <span>FM TUNER</span>\n                </button>\n                <button class=\"source-btn\" \n                        :class=\"{ active: isAan && bron === 'tape' }\" \n                        @click=\"kiesBron('tape')\">\n                    <span class=\"src-led\"></span>\n                    <span>TAPE / DECK</span>\n                </button>\n            </div>\n\n            <div class=\"top-right-info\">\n                <span class=\"engraved-pill\">🕒 {{ datumTijd }}</span>\n                <span class=\"engraved-pill\">📍 {{ weerPlaats }}: {{ weerTekst }} • <b>{{ weerTemp }}</b></span>\n                <button class=\"main-power-btn\" :class=\"{ pressed: isAan }\" @click=\"togglePower\" title=\"Aan / Uit\">\n                    <span class=\"pwr-led\"></span>\n                    <span class=\"pwr-txt\">POWER</span>\n                </button>\n            </div>\n        </div>\n\n        <!-- MODUS 1: MARANTZ 2100L STEREO TUNER -->\n        <div v-show=\"bron === 'tuner'\" class=\"unit-container\">\n            <div class=\"dial-bezel\">\n                <div class=\"dial-glass\">\n                    <div class=\"meters-cluster\">\n                        <div class=\"marantz-meter\">\n                            <svg viewBox=\"0 0 120 85\" class=\"meter-svg\">\n                                <path d=\"M 18 52 A 52 52 0 0 1 102 52\" fill=\"none\" stroke=\"#e0f2fe\" stroke-width=\"2\" />\n                                <path d=\"M 75 36 A 52 52 0 0 1 102 52\" fill=\"none\" stroke=\"#ff5252\" stroke-width=\"2.5\" />\n                                <text x=\"22\" y=\"42\" font-size=\"8\" fill=\"#bae6fd\" text-anchor=\"middle\">1</text>\n                                <text x=\"60\" y=\"28\" font-size=\"8\" fill=\"#bae6fd\" text-anchor=\"middle\">3</text>\n                                <text x=\"98\" y=\"42\" font-size=\"8\" fill=\"#ff8a80\" text-anchor=\"middle\">5</text>\n                                <text x=\"60\" y=\"64\" font-size=\"9\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"1\">SIGNAL</text>\n                                <g :style=\"{ transform: 'rotate(' + signalNeedle + 'deg)', transformOrigin: '60px 82px', transition: 'transform 0.2s ease-out' }\">\n                                    <line x1=\"60\" y1=\"82\" x2=\"60\" y2=\"22\" stroke=\"#ff3d00\" stroke-width=\"2.2\" stroke-linecap=\"round\" />\n                                </g>\n                            </svg>\n                        </div>\n\n                        <div class=\"marantz-meter\">\n                            <svg viewBox=\"0 0 120 85\" class=\"meter-svg\">\n                                <path d=\"M 18 52 A 52 52 0 0 1 102 52\" fill=\"none\" stroke=\"#e0f2fe\" stroke-width=\"2\" />\n                                <line x1=\"60\" y1=\"26\" x2=\"60\" y2=\"36\" stroke=\"#ff3d00\" stroke-width=\"2.5\" />\n                                <text x=\"25\" y=\"42\" font-size=\"8\" fill=\"#bae6fd\" text-anchor=\"middle\">-</text>\n                                <text x=\"60\" y=\"21\" font-size=\"8\" fill=\"#ff8a80\" text-anchor=\"middle\">0</text>\n                                <text x=\"95\" y=\"42\" font-size=\"8\" fill=\"#bae6fd\" text-anchor=\"middle\">+</text>\n                                <text x=\"60\" y=\"64\" font-size=\"9\" font-weight=\"bold\" fill=\"#ffffff\" text-anchor=\"middle\" letter-spacing=\"1\">TUNING</text>\n                                <g :style=\"{ transform: 'rotate(' + tuningNeedle + 'deg)', transformOrigin: '60px 82px', transition: 'transform 0.25s ease-out' }\">\n                                    <line x1=\"60\" y1=\"82\" x2=\"60\" y2=\"22\" stroke=\"#ff3d00\" stroke-width=\"2.2\" stroke-linecap=\"round\" />\n                                </g>\n                            </svg>\n                        </div>\n\n                        <div class=\"stereo-indicator\" :class=\"{ lit: isAan && radioPlaying }\">\n                            <span>STEREO</span>\n                        </div>\n                    </div>\n\n                    <div class=\"frequency-window\">\n                        <div class=\"fm-band-label\">FM 88 — 106 MHz • MODEL 2100L</div>\n                        <div class=\"scale-ruler\">\n                            <div class=\"ruler-ticks\"></div>\n                            <div class=\"ruler-numbers\">\n                                <span v-for=\"f in [88, 90, 92, 94, 96, 98, 100, 102, 104, 106]\" :key=\"f\">{{ f }}</span>\n                            </div>\n                        </div>\n                        <div class=\"dial-stations\">\n                            <div v-for=\"(zender, idx) in zenders\" :key=\"idx\"\n                                 class=\"dial-station-mark\"\n                                 :class=\"{ active: isAan && idx === huidigeZenderIdx }\"\n                                 @click=\"isAan && selecteerZender(idx)\">\n                                <span class=\"st-freq\">{{ berekenFrequentie(idx) }}</span>\n                                <span class=\"st-name\">{{ zender.naam }}</span>\n                            </div>\n                        </div>\n                        <div class=\"marantz-pointer\" :style=\"{ left: naaldPositie + '%' }\"></div>\n                    </div>\n                </div>\n            </div>\n\n            <div class=\"aluminum-deck\">\n                <div class=\"gyro-section\">\n                    <span class=\"engraved-label\">GYRO-TOUCH TUNING (SLEEP LINKS / RECHTS)</span>\n                    <div class=\"gyro-wheel-housing\"\n                         @mousedown=\"startGyroDrag($event)\"\n                         @touchstart.prevent=\"startGyroDrag($event)\">\n                        <div class=\"gyro-wheel\" :style=\"{ backgroundPositionX: gyroOffset + 'px' }\">\n                            <div class=\"gyro-sheen\"></div>\n                        </div>\n                    </div>\n                    <span class=\"engraved-sub\">{{ isAan ? huidigeZender.naam + ' (' + berekenFrequentie(huidigeZenderIdx) + ' MHz)' : 'UITGESCHAKELD' }}</span>\n                </div>\n\n                <div class=\"volume-section\">\n                    <span class=\"engraved-label\">MASTER VOLUME</span>\n                    <div class=\"knob-dial-container\">\n                        <svg viewBox=\"0 0 180 180\" class=\"knob-scale-svg\">\n                            <g v-for=\"tick in schaalStreepjes\" :key=\"tick.val\">\n                                <line :x1=\"tick.x1\" :y1=\"tick.y1\" :x2=\"tick.x2\" :y2=\"tick.y2\" \n                                      stroke=\"#1e293b\" :stroke-width=\"tick.groot ? 2 : 1\" />\n                                <text v-if=\"tick.groot\" :x=\"tick.tx\" :y=\"tick.ty\" \n                                      font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\" \n                                      text-anchor=\"middle\" dominant-baseline=\"middle\">\n                                    {{ tick.val }}\n                                </text>\n                            </g>\n                        </svg>\n                        <div class=\"marantz-knob\"\n                             @mousedown=\"startVolDrag($event)\"\n                             @touchstart.prevent=\"startVolDrag($event)\">\n                            <div class=\"knob-rotor\" :style=\"{ transform: 'rotate(' + volumeHoek + 'deg)' }\">\n                                <div class=\"knob-line\"></div>\n                            </div>\n                        </div>\n                    </div>\n                    <span class=\"engraved-sub\">&nbsp;</span>\n                </div>\n            </div>\n\n            <div class=\"media-footer\">\n                <div class=\"footer-logo-box\">\n                    <div class=\"logo-frame\">\n                        <img v-if=\"isAan && huidigeZender.logo\" :src=\"huidigeZender.logo\" class=\"footer-logo-img\" alt=\"Logo\" />\n                        <span v-else class=\"footer-logo-fallback\">{{ isAan ? huidigeZender.naam : 'OFF' }}</span>\n                    </div>\n                    <span class=\"footer-station-title\">{{ isAan ? huidigeZender.naam : 'STANDBY' }}</span>\n                </div>\n\n                <div class=\"footer-now-playing\">\n                    <div class=\"footer-album-box\">\n                        <img v-if=\"isAan && albumHoes\" :src=\"albumHoes\" class=\"footer-album-img\" alt=\"Albumhoes\" />\n                        <div v-else class=\"footer-album-placeholder\">{{ isAan ? '🎵' : '⏻' }}</div>\n                    </div>\n                    <div class=\"footer-track-info\">\n                        <span class=\"footer-badge\">NU OP DE RADIO</span>\n                        <div class=\"footer-song-title\">{{ isAan ? radioStatusTekst : 'Systeem uitgeschakeld' }}</div>\n                    </div>\n                </div>\n\n                <div class=\"footer-vu-panel\">\n                    <div class=\"orange-vu-meter\" :class=\"{ 'vu-off': !isAan }\">\n                        <svg viewBox=\"0 0 220 140\" class=\"orange-vu-svg\">\n                            <path d=\"M 32 78 A 95 95 0 0 1 152 44\" fill=\"none\" stroke=\"#2c1406\" stroke-width=\"2.5\" />\n                            <path d=\"M 152 44 A 95 95 0 0 1 188 78\" fill=\"none\" stroke=\"#d50000\" stroke-width=\"3.5\" />\n                            <text x=\"26\" y=\"68\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-20</text>\n                            <text x=\"65\" y=\"42\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-7</text>\n                            <text x=\"110\" y=\"32\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-2</text>\n                            <text x=\"154\" y=\"39\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">0</text>\n                            <text x=\"191\" y=\"68\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">+3</text>\n                            <text x=\"110\" y=\"88\" font-size=\"18\" font-weight=\"900\" fill=\"#2c1406\" text-anchor=\"middle\" letter-spacing=\"2\">VU</text>\n                            <text x=\"110\" y=\"105\" font-size=\"9\" font-weight=\"bold\" fill=\"#4e260e\" text-anchor=\"middle\">LEFT</text>\n                            <g :style=\"{ transform: 'rotate(' + vuLinks + 'deg)', transformOrigin: '110px 135px', transition: 'transform 0.15s ease-out' }\">\n                                <line x1=\"110\" y1=\"135\" x2=\"110\" y2=\"30\" stroke=\"#1a0d06\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n                            </g>\n                        </svg>\n                        <div class=\"orange-vu-pivot\"></div>\n                    </div>\n\n                    <div class=\"orange-vu-meter\" :class=\"{ 'vu-off': !isAan }\">\n                        <svg viewBox=\"0 0 220 140\" class=\"orange-vu-svg\">\n                            <path d=\"M 32 78 A 95 95 0 0 1 152 44\" fill=\"none\" stroke=\"#2c1406\" stroke-width=\"2.5\" />\n                            <path d=\"M 152 44 A 95 95 0 0 1 188 78\" fill=\"none\" stroke=\"#d50000\" stroke-width=\"3.5\" />\n                            <text x=\"26\" y=\"68\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-20</text>\n                            <text x=\"65\" y=\"42\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-7</text>\n                            <text x=\"110\" y=\"32\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-2</text>\n                            <text x=\"154\" y=\"39\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">0</text>\n                            <text x=\"191\" y=\"68\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">+3</text>\n                            <text x=\"110\" y=\"88\" font-size=\"18\" font-weight=\"900\" fill=\"#2c1406\" text-anchor=\"middle\" letter-spacing=\"2\">VU</text>\n                            <text x=\"110\" y=\"105\" font-size=\"9\" font-weight=\"bold\" fill=\"#4e260e\" text-anchor=\"middle\">RIGHT</text>\n                            <g :style=\"{ transform: 'rotate(' + vuRechts + 'deg)', transformOrigin: '110px 135px', transition: 'transform 0.15s ease-out' }\">\n                                <line x1=\"110\" y1=\"135\" x2=\"110\" y2=\"30\" stroke=\"#1a0d06\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n                            </g>\n                        </svg>\n                        <div class=\"orange-vu-pivot\"></div>\n                    </div>\n                </div>\n            </div>\n        </div>\n\n        <!-- MODUS 2: MARANTZ 5025B STEREO CASSETTE DECK -->\n        <div v-show=\"bron === 'tape'\" class=\"unit-container\">\n            <div class=\"deck-faceplate\">\n                <div class=\"cassette-bay\">\n                    <div class=\"deck-well\">\n                        <div class=\"well-lamp\" v-if=\"isAan\"></div>\n                        <svg viewBox=\"0 0 320 205\" class=\"realistic-cassette-svg\">\n                            <defs>\n                                <linearGradient id=\"shellGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n                                    <stop offset=\"0%\" stop-color=\"#2a2d34\" />\n                                    <stop offset=\"50%\" stop-color=\"#191b20\" />\n                                    <stop offset=\"100%\" stop-color=\"#0f1014\" />\n                                </linearGradient>\n                                <linearGradient id=\"labelGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n                                    <stop offset=\"0%\" stop-color=\"#f8fafc\" />\n                                    <stop offset=\"100%\" stop-color=\"#e2e8f0\" />\n                                </linearGradient>\n                                <radialGradient id=\"tapePackGrad\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n                                    <stop offset=\"40%\" stop-color=\"#3b1704\" />\n                                    <stop offset=\"75%\" stop-color=\"#5c2608\" />\n                                    <stop offset=\"100%\" stop-color=\"#78350f\" />\n                                </radialGradient>\n                            </defs>\n                            <path d=\"M 16 8 L 304 8 L 312 16 L 312 192 Q 312 198 306 198 L 14 198 Q 8 198 8 192 L 8 16 Z\" \n                                  fill=\"url(#shellGrad)\" stroke=\"#475569\" stroke-width=\"2\" />\n                            <rect x=\"26\" y=\"22\" width=\"268\" height=\"122\" rx=\"5\" fill=\"url(#labelGrad)\" />\n                            <rect x=\"26\" y=\"22\" width=\"268\" height=\"14\" rx=\"3\" fill=\"#dc2626\" />\n                            <rect x=\"26\" y=\"36\" width=\"268\" height=\"5\" fill=\"#f59e0b\" />\n                            <text x=\"286\" y=\"32\" font-size=\"9.5\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"end\">CrO₂ • 90 MIN</text>\n                            <rect x=\"34\" y=\"47\" width=\"22\" height=\"18\" rx=\"3\" fill=\"#0f172a\" />\n                            <text x=\"45\" y=\"60\" font-size=\"12\" font-weight=\"900\" fill=\"#ffffff\" text-anchor=\"middle\">A</text>\n                            <line x1=\"64\" y1=\"62\" x2=\"286\" y2=\"62\" stroke=\"#94a3b8\" stroke-width=\"1\" stroke-dasharray=\"2,2\" />\n                            <text x=\"66\" y=\"59\" font-size=\"11\" font-weight=\"bold\" font-family=\"'Courier New', monospace\" fill=\"#0f172a\">\n                                {{ huidigNummer.titel.substring(0, 32) }}\n                            </text>\n                            <rect x=\"48\" y=\"70\" width=\"224\" height=\"66\" rx=\"33\" fill=\"#090b10\" stroke=\"#334155\" stroke-width=\"2\" />\n\n                            <g :class=\"{ 'svg-reel-spin': isAan && tapePlaying }\" style=\"transform-origin: 96px 103px;\">\n                                <circle cx=\"96\" cy=\"103\" r=\"34\" fill=\"url(#tapePackGrad)\" />\n                                <circle cx=\"96\" cy=\"103\" r=\"17\" fill=\"#f8fafc\" />\n                                <circle cx=\"96\" cy=\"103\" r=\"11\" fill=\"#090b10\" />\n                                <g fill=\"#f8fafc\">\n                                    <rect x=\"94\" y=\"88\" width=\"4\" height=\"5\" /><rect x=\"94\" y=\"113\" width=\"4\" height=\"5\" />\n                                    <rect x=\"81\" y=\"101\" width=\"5\" height=\"4\" /><rect x=\"106\" y=\"101\" width=\"5\" height=\"4\" />\n                                </g>\n                            </g>\n\n                            <g :class=\"{ 'svg-reel-spin': isAan && tapePlaying }\" style=\"transform-origin: 224px 103px;\">\n                                <circle cx=\"224\" cy=\"103\" r=\"27\" fill=\"url(#tapePackGrad)\" />\n                                <circle cx=\"224\" cy=\"103\" r=\"17\" fill=\"#f8fafc\" />\n                                <circle cx=\"224\" cy=\"103\" r=\"11\" fill=\"#090b10\" />\n                                <g fill=\"#f8fafc\">\n                                    <rect x=\"222\" y=\"88\" width=\"4\" height=\"5\" /><rect x=\"222\" y=\"113\" width=\"4\" height=\"5\" />\n                                    <rect x=\"209\" y=\"101\" width=\"5\" height=\"4\" /><rect x=\"234\" y=\"101\" width=\"5\" height=\"4\" />\n                                </g>\n                            </g>\n\n                            <rect x=\"134\" y=\"84\" width=\"52\" height=\"38\" rx=\"4\" fill=\"rgba(15, 23, 42, 0.75)\" stroke=\"#475569\" stroke-width=\"1.5\" />\n                            <path d=\"M 62 198 L 74 162 L 246 162 L 258 198 Z\" fill=\"#14161b\" stroke=\"#334155\" stroke-width=\"1.5\" />\n                            <line x1=\"88\" y1=\"188\" x2=\"232\" y2=\"188\" stroke=\"#78350f\" stroke-width=\"3\" />\n                        </svg>\n                    </div>\n                    <div class=\"marantz-door-frame\">\n                        <div class=\"door-top-trim\"><span>MODEL 5025B CASSETTE DECK</span><span>EJECT ⏏</span></div>\n                        <div class=\"door-glass-window\"><div class=\"glass-glare\"></div></div>\n                        <div class=\"door-bottom-trim\"><span>SUPER HARD PERMALLOY HEAD • AUTO STOP</span></div>\n                    </div>\n                </div>\n\n                <div class=\"center-instrumentation\">\n                    <div class=\"counter-and-lamps\">\n                        <div class=\"mech-counter-unit\">\n                            <span class=\"engraved-sm\">TAPE COUNTER</span>\n                            <div class=\"counter-drum-row\">\n                                <div class=\"drum-window\">{{ telwerkCijfers }}</div>\n                                <button class=\"reset-push-btn\" @click=\"tapeSeconde = 0\">RESET</button>\n                            </div>\n                        </div>\n\n                        <div class=\"status-lamps-box\">\n                            <div class=\"lamp-item\" :class=\"{ 'lamp-red': isAan && tapePlaying }\">\n                                <span class=\"lamp-dot\"></span><span>PLAY</span>\n                            </div>\n                            <div class=\"lamp-item\" :class=\"{ 'lamp-amber': isAan }\">\n                                <span class=\"lamp-dot\"></span><span>DOLBY NR</span>\n                            </div>\n                            <div class=\"lamp-item\" :class=\"{ 'lamp-blue': isAan && playlist.length > 0 }\">\n                                <span class=\"lamp-dot\"></span><span>SHUFFLE ({{ huidigTapeIdx + 1 }}/{{ playlist.length }})</span>\n                            </div>\n                        </div>\n                    </div>\n\n                    <div class=\"deck-vu-cluster\">\n                        <div class=\"marantz-vu-box\" :class=\"{ 'vu-off': !isAan }\">\n                            <svg viewBox=\"0 0 220 135\" class=\"vu-meter-svg\">\n                                <path d=\"M 30 78 A 95 95 0 0 1 152 44\" fill=\"none\" stroke=\"#2c1406\" stroke-width=\"2.5\" />\n                                <path d=\"M 152 44 A 95 95 0 0 1 188 78\" fill=\"none\" stroke=\"#d50000\" stroke-width=\"3.5\" />\n                                <text x=\"26\" y=\"68\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-20</text>\n                                <text x=\"65\" y=\"42\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-7</text>\n                                <text x=\"110\" y=\"32\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-2</text>\n                                <text x=\"154\" y=\"39\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">0</text>\n                                <text x=\"191\" y=\"68\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">+3</text>\n                                <text x=\"110\" y=\"88\" font-size=\"18\" font-weight=\"900\" fill=\"#2c1406\" text-anchor=\"middle\" letter-spacing=\"2\">VU</text>\n                                <text x=\"110\" y=\"105\" font-size=\"9\" font-weight=\"bold\" fill=\"#4e260e\" text-anchor=\"middle\">LEFT</text>\n                                <g :style=\"{ transform: 'rotate(' + vuLinks + 'deg)', transformOrigin: '110px 135px', transition: 'transform 0.12s ease-out' }\">\n                                    <line x1=\"110\" y1=\"135\" x2=\"110\" y2=\"28\" stroke=\"#1a0d06\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n                                </g>\n                            </svg>\n                            <div class=\"vu-cap\"></div>\n                        </div>\n\n                        <div class=\"marantz-vu-box\" :class=\"{ 'vu-off': !isAan }\">\n                            <svg viewBox=\"0 0 220 135\" class=\"vu-meter-svg\">\n                                <path d=\"M 30 78 A 95 95 0 0 1 152 44\" fill=\"none\" stroke=\"#2c1406\" stroke-width=\"2.5\" />\n                                <path d=\"M 152 44 A 95 95 0 0 1 188 78\" fill=\"none\" stroke=\"#d50000\" stroke-width=\"3.5\" />\n                                <text x=\"26\" y=\"68\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-20</text>\n                                <text x=\"65\" y=\"42\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-7</text>\n                                <text x=\"110\" y=\"32\" font-size=\"10\" font-weight=\"bold\" fill=\"#2c1406\" text-anchor=\"middle\">-2</text>\n                                <text x=\"154\" y=\"39\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">0</text>\n                                <text x=\"191\" y=\"68\" font-size=\"11\" font-weight=\"bold\" fill=\"#d50000\" text-anchor=\"middle\">+3</text>\n                                <text x=\"110\" y=\"88\" font-size=\"18\" font-weight=\"900\" fill=\"#2c1406\" text-anchor=\"middle\" letter-spacing=\"2\">VU</text>\n                                <text x=\"110\" y=\"105\" font-size=\"9\" font-weight=\"bold\" fill=\"#4e260e\" text-anchor=\"middle\">RIGHT</text>\n                                <g :style=\"{ transform: 'rotate(' + vuRechts + 'deg)', transformOrigin: '110px 135px', transition: 'transform 0.12s ease-out' }\">\n                                    <line x1=\"110\" y1=\"135\" x2=\"110\" y2=\"28\" stroke=\"#1a0d06\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n                                </g>\n                            </svg>\n                            <div class=\"vu-cap\"></div>\n                        </div>\n                    </div>\n\n                    <div class=\"marantz-blue-readout\">\n                        <span class=\"readout-tag\">{{ tapePlaying ? '▶ PLAYING' : (tapePaused ? '❚❚ PAUSED' : '■ READY') }}</span>\n                        <span class=\"readout-song\">{{ isAan ? huidigNummer.titel : 'Uitgeschakeld' }}</span>\n                    </div>\n                </div>\n\n                <div class=\"right-controls-column\">\n                    <span class=\"engraved-sm\">MASTER VOLUME</span>\n                    <div class=\"knob-dial-container\">\n                        <svg viewBox=\"0 0 180 180\" class=\"knob-scale-svg\">\n                            <g v-for=\"tick in schaalStreepjes\" :key=\"tick.val\">\n                                <line :x1=\"tick.x1\" :y1=\"tick.y1\" :x2=\"tick.x2\" :y2=\"tick.y2\" \n                                      stroke=\"#1e293b\" :stroke-width=\"tick.groot ? 2 : 1\" />\n                                <text v-if=\"tick.groot\" :x=\"tick.tx\" :y=\"tick.ty\" \n                                      font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\" \n                                      text-anchor=\"middle\" dominant-baseline=\"middle\">\n                                    {{ tick.val }}\n                                </text>\n                            </g>\n                        </svg>\n                        <div class=\"marantz-knob\"\n                             @mousedown=\"startVolDrag($event)\"\n                             @touchstart.prevent=\"startVolDrag($event)\">\n                            <div class=\"knob-rotor\" :style=\"{ transform: 'rotate(' + volumeHoek + 'deg)' }\">\n                                <div class=\"knob-line\"></div>\n                            </div>\n                        </div>\n                    </div>\n                    <span class=\"engraved-sm\">&nbsp;</span>\n                </div>\n            </div>\n\n            <div class=\"chrome-transport-deck\">\n                <button class=\"chrome-key\" @click=\"isAan && vorigeTape()\" title=\"Vorige (REW)\">\n                    <span class=\"c-icon\">◀◀</span><span class=\"c-lbl\">REW</span>\n                </button>\n                <button class=\"chrome-key play-btn\" :class=\"{ engaged: isAan && tapePlaying }\" @click=\"isAan && startTape()\" title=\"Afspelen (PLAY)\">\n                    <span class=\"c-icon\">▶</span><span class=\"c-lbl\">PLAY</span>\n                </button>\n                <button class=\"chrome-key\" :class=\"{ engaged: isAan && tapePaused }\" @click=\"isAan && pauzeerTape()\" title=\"Pauze\">\n                    <span class=\"c-icon\">❚❚</span><span class=\"c-lbl\">PAUSE</span>\n                </button>\n                <button class=\"chrome-key\" @click=\"isAan && stopTape()\" title=\"Stop\">\n                    <span class=\"c-icon\">■</span><span class=\"c-lbl\">STOP</span>\n                </button>\n                <button class=\"chrome-key\" @click=\"isAan && volgendeTape()\" title=\"Volgende (FF)\">\n                    <span class=\"c-icon\">▶▶</span><span class=\"c-lbl\">FF</span>\n                </button>\n            </div>\n        </div>\n\n        <audio ref=\"radioPlayer\" preload=\"none\" @playing=\"onRadioPlaying\" @waiting=\"onRadioWaiting\"></audio>\n        <audio ref=\"tapePlayer\" @ended=\"volgendeTape\" @timeupdate=\"onTapeTime\"></audio>\n    </div>\n</template>\n<script>\nexport default {\n    data() {\n        return {\n            isAan: true,\n            bron: 'tuner',\n            volume: 50,\n            datumTijd: '',\n            weerPlaats: 'TWIJZEL',\n            weerTekst: 'Laden...',\n            weerTemp: '-- °C',\n            zenders: [],\n            huidigeZenderIdx: 0,\n            dialWaarde: 0,\n            radioPlaying: false,\n            radioStatusTekst: 'Kies een zender om te starten',\n            albumHoes: '',\n            signalNeedle: -35,\n            tuningNeedle: 0,\n            gyroOffset: 0,\n            playlist: [],\n            huidigTapeIdx: 0,\n            tapePlaying: false,\n            tapePaused: false,\n            tapeSeconde: 0,\n            vuLinks: -42,\n            vuRechts: -42,\n            audioCtx: null,\n            analyserL: null,\n            analyserR: null,\n            dataArrayL: null,\n            dataArrayR: null,\n            animFrame: null,\n            dragType: null,\n            startX: 0,\n            startY: 0,\n            startVal: 0,\n            klokTimer: null,\n            secondenTeller: 0,\n            wakeLock: null\n        }\n    },\n\n    computed: {\n        huidigeZender() {\n            if (this.zenders.length > 0 && this.zenders[this.huidigeZenderIdx]) {\n                return this.zenders[this.huidigeZenderIdx];\n            }\n            return { naam: 'Laden...', url: '', logo: '' };\n        },\n        huidigNummer() {\n            if (this.playlist.length > 0 && this.playlist[this.huidigTapeIdx]) {\n                return this.playlist[this.huidigTapeIdx];\n            }\n            return { titel: 'Geen MP3-bestanden gevonden', url: '' };\n        },\n        telwerkCijfers() {\n            var ticks = Math.floor(this.tapeSeconde * 1.5) % 1000;\n            return String(ticks).padStart(3, '0');\n        },\n        naaldPositie() {\n            return 5 + (this.dialWaarde / 100) * 90;\n        },\n        volumeHoek() {\n            return -135 + (this.volume / 100) * 270;\n        },\n        schaalStreepjes() {\n            var items = [];\n            for (var v = 0; v <= 100; v += 5) {\n                var hoekGraden = -135 + (v / 100) * 270 - 90;\n                var rad = hoekGraden * (Math.PI / 180);\n                var groot = (v % 10 === 0);\n                var rInner = groot ? 56 : 58;\n                var rOuter = 64;\n                var rText = 77;\n                items.push({\n                    val: v,\n                    groot: groot,\n                    x1: 90 + rInner * Math.cos(rad),\n                    y1: 90 + rInner * Math.sin(rad),\n                    x2: 90 + rOuter * Math.cos(rad),\n                    y2: 90 + rOuter * Math.sin(rad),\n                    tx: 90 + rText * Math.cos(rad),\n                    ty: 90 + rText * Math.sin(rad)\n                });\n            }\n            return items;\n        }\n    },\n    watch: {\n        msg: function(newVal) {\n            if (!newVal) return;\n            if (newVal.topic === 'init' && newVal.payload && newVal.payload.zenders) {\n                this.zenders = newVal.payload.zenders;\n                if (this.bron === 'tuner') this.selecteerZender(0);\n            }\n            if (newVal.topic === 'playlist' && Array.isArray(newVal.payload)) {\n                this.playlist = newVal.payload;\n                this.huidigTapeIdx = 0;\n            }\n            if (newVal.topic === 'now_playing' && this.isAan) {\n                this.radioStatusTekst = newVal.payload;\n            }\n            if (newVal.topic === 'now_playing_card' && this.isAan && newVal.payload) {\n                this.radioStatusTekst = newVal.payload.titel;\n                this.albumHoes = newVal.payload.afbeelding;\n            }\n            if (newVal.topic === 'weer' && newVal.payload) {\n                this.weerPlaats = newVal.payload.plaats || 'TWIJZEL';\n                this.weerTekst = newVal.payload.tekst;\n                this.weerTemp = newVal.payload.temp;\n            }\n        }\n    },\n    methods: {\n                async houdSchermWakker() {\n            try {\n                if ('wakeLock' in navigator && !this.wakeLock) {\n                    this.wakeLock = await navigator.wakeLock.request('screen');\n                }\n            } catch (err) {}\n        },\n        laatSchermSlapen() {\n            if (this.wakeLock) {\n                this.wakeLock.release();\n                this.wakeLock = null;\n            }\n        },\n\n        kiesBron(nieuweBron) {\n            if (!this.isAan || this.bron === nieuweBron) return;\n            this.bron = nieuweBron;\n            this.vuLinks = -42;\n            this.vuRechts = -42;\n\n            if (nieuweBron === 'tape') {\n                var rPlayer = this.$refs.radioPlayer;\n                if (rPlayer) {\n                    rPlayer.pause();\n                    rPlayer.src = '';\n                }\n                this.radioPlaying = false;\n            } else {\n                this.pauzeerTape();\n                this.speelRadioAf();\n            }\n        },\n                togglePower() {\n            this.isAan = !this.isAan;\n            if (!this.isAan) {\n                this.laatSchermSlapen();\n                var rPlayer = this.$refs.radioPlayer;\n                if (rPlayer) { rPlayer.pause(); rPlayer.src = ''; }\n                this.radioPlaying = false;\n                this.stopTape();\n                this.signalNeedle = -38;\n                this.tuningNeedle = -38;\n                this.vuLinks = -42;\n                this.vuRechts = -42;\n            } else {\n                this.houdSchermWakker();\n                if (this.bron === 'tuner') this.speelRadioAf();\n            }\n        },\n\n        berekenFrequentie(idx) {\n            if (this.zenders.length <= 1) return '97.0';\n            var freq = 88 + (idx / (this.zenders.length - 1)) * (106 - 88);\n            return freq.toFixed(1);\n        },\n        onRadioPlaying() {\n            if (this.isAan && this.bron === 'tuner') {\n                this.radioPlaying = true;\n                this.tuningNeedle = 0;\n                if (this.radioStatusTekst === 'Verbinden...' || this.radioStatusTekst === 'Kies een zender om te starten') {\n                    this.radioStatusTekst = '● Live Stereo Uitzending';\n                }\n            }\n        },\n        onRadioWaiting() {\n            if (this.isAan && this.bron === 'tuner') {\n                this.radioPlaying = false;\n                this.tuningNeedle = -18;\n                this.radioStatusTekst = 'Verbinden...';\n            }\n        },\n        selecteerZender(idx) {\n            if (!this.isAan || this.bron !== 'tuner') return;\n            if (idx >= 0 && idx < this.zenders.length) {\n                this.huidigeZenderIdx = idx;\n                this.dialWaarde = this.zenders.length > 1 ? (idx / (this.zenders.length - 1)) * 100 : 50;\n                this.gyroOffset = this.dialWaarde * 4;\n                this.albumHoes = '';\n                this.speelRadioAf();\n            }\n        },\n        speelRadioAf() {\n            if (!this.isAan || this.bron !== 'tuner') return;\n            var player = this.$refs.radioPlayer;\n            var self = this;\n            if (player && this.huidigeZender && this.huidigeZender.url) {\n                this.send({ payload: this.huidigeZender.url });\n                this.radioStatusTekst = 'Verbinden...';\n                player.pause();\n                player.src = this.huidigeZender.url;\n                player.volume = this.volume / 100;\n                var p = player.play();\n                if (p !== undefined) {\n                    p.catch(function() {\n                        self.radioPlaying = false;\n                        self.radioStatusTekst = 'Tik op een zender om geluid te starten';\n                    });\n                }\n            }\n        },\n        initTapeAnalyser() {\n            if (this.audioCtx) return;\n            var player = this.$refs.tapePlayer;\n            var AudioContext = window.AudioContext;\n            if (!AudioContext || !player) return;\n\n            this.audioCtx = new AudioContext();\n            var source = this.audioCtx.createMediaElementSource(player);\n            var splitter = this.audioCtx.createChannelSplitter(2);\n\n            this.analyserL = this.audioCtx.createAnalyser();\n            this.analyserR = this.audioCtx.createAnalyser();\n            this.analyserL.fftSize = 256;\n            this.analyserR.fftSize = 256;\n\n            source.connect(splitter);\n            splitter.connect(this.analyserL, 0);\n            splitter.connect(this.analyserR, 1);\n            source.connect(this.audioCtx.destination);\n\n            this.dataArrayL = new Uint8Array(this.analyserL.frequencyBinCount);\n            this.dataArrayR = new Uint8Array(this.analyserR.frequencyBinCount);\n        },\n        startTape() {\n            var player = this.$refs.tapePlayer;\n            if (!player || this.playlist.length === 0) return;\n\n            this.initTapeAnalyser();\n            if (this.audioCtx && this.audioCtx.state === 'suspended') {\n                this.audioCtx.resume();\n            }\n\n            if (this.tapePaused && player.src) {\n                player.volume = this.volume / 100;\n                player.play();\n                this.tapePlaying = true;\n                this.tapePaused = false;\n                return;\n            }\n\n            player.src = this.huidigNummer.url;\n            player.volume = this.volume / 100;\n            player.play();\n            this.tapePlaying = true;\n            this.tapePaused = false;\n        },\n        pauzeerTape() {\n            var player = this.$refs.tapePlayer;\n            if (player && this.tapePlaying) {\n                player.pause();\n                this.tapePlaying = false;\n                this.tapePaused = true;\n                this.vuLinks = -42;\n                this.vuRechts = -42;\n            }\n        },\n        stopTape() {\n            var player = this.$refs.tapePlayer;\n            if (player) {\n                player.pause();\n                player.currentTime = 0;\n            }\n            this.tapePlaying = false;\n            this.tapePaused = false;\n            this.tapeSeconde = 0;\n            this.vuLinks = -42;\n            this.vuRechts = -42;\n        },\n        volgendeTape() {\n            this.tapePlaying = false;\n            this.vuLinks = -42;\n            this.vuRechts = -42;\n            if (this.playlist.length === 0) return;\n            this.huidigTapeIdx = (this.huidigTapeIdx + 1) % this.playlist.length;\n            this.tapePaused = false;\n            this.startTape();\n        },\n        vorigeTape() {\n            if (this.playlist.length === 0) return;\n            this.huidigTapeIdx = (this.huidigTapeIdx - 1 + this.playlist.length) % this.playlist.length;\n            this.tapePaused = false;\n            this.startTape();\n        },\n        onTapeTime() {\n            if (this.$refs.tapePlayer) {\n                this.tapeSeconde = this.$refs.tapePlayer.currentTime;\n            }\n        },\n        startGyroDrag(event) {\n            if (!this.isAan) return;\n            this.dragType = 'gyro';\n            this.startX = event.type.indexOf('mouse') !== -1 ? event.clientX : event.touches[0].clientX;\n            this.startVal = this.dialWaarde;\n            window.addEventListener('mousemove', this.onDragMove);\n            window.addEventListener('mouseup', this.stopDrag);\n            window.addEventListener('touchmove', this.onDragMove);\n            window.addEventListener('touchend', this.stopDrag);\n        },\n        startVolDrag(event) {\n            if (!this.isAan) return;\n            this.dragType = 'vol';\n            this.startY = event.type.indexOf('mouse') !== -1 ? event.clientY : event.touches[0].clientY;\n            this.startVal = this.volume;\n            window.addEventListener('mousemove', this.onDragMove);\n            window.addEventListener('mouseup', this.stopDrag);\n            window.addEventListener('touchmove', this.onDragMove);\n            window.addEventListener('touchend', this.stopDrag);\n        },\n        onDragMove(event) {\n            if (!this.dragType || !this.isAan) return;\n            if (this.dragType === 'gyro') {\n                var curX = event.type.indexOf('mouse') !== -1 ? event.clientX : event.touches[0].clientX;\n                var diffX = (curX - this.startX) * 0.45;\n                this.dialWaarde = Math.min(100, Math.max(0, this.startVal + diffX));\n                this.gyroOffset = this.dialWaarde * 5;\n                if (this.zenders.length > 0) {\n                    var idx = Math.round((this.dialWaarde / 100) * (this.zenders.length - 1));\n                    if (idx !== this.huidigeZenderIdx) {\n                        this.huidigeZenderIdx = idx;\n                        this.albumHoes = '';\n                        this.speelRadioAf();\n                    }\n                }\n            } else if (this.dragType === 'vol') {\n                var curY = event.type.indexOf('mouse') !== -1 ? event.clientY : event.touches[0].clientY;\n                var diffY = (this.startY - curY) * 0.7;\n                this.volume = Math.min(100, Math.max(0, Math.round(this.startVal + diffY)));\n                if (this.$refs.radioPlayer) this.$refs.radioPlayer.volume = this.volume / 100;\n                if (this.$refs.tapePlayer) this.$refs.tapePlayer.volume = this.volume / 100;\n            }\n        },\n        stopDrag() {\n            this.dragType = null;\n            window.removeEventListener('mousemove', this.onDragMove);\n            window.removeEventListener('mouseup', this.stopDrag);\n            window.removeEventListener('touchmove', this.onDragMove);\n            window.removeEventListener('touchend', this.stopDrag);\n        },\n        updateKlok() {\n            var nu = new Date();\n            var dag = nu.toLocaleDateString('nl-NL', { weekday: 'short', day: '2-digit', month: 'short' });\n            var tijd = nu.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });\n            this.datumTijd = dag + ' ' + tijd;\n\n            if (!this.isAan || this.bron !== 'tuner') return;\n            this.secondenTeller++;\n            if (this.secondenTeller >= 10) {\n                this.secondenTeller = 0;\n                var player = this.$refs.radioPlayer;\n                if (player && !player.paused && this.huidigeZender.url) {\n                    this.send({ payload: this.huidigeZender.url });\n                }\n            }\n        },\n        startMeterLoop() {\n            var self = this;\n            function loop() {\n                if (!self.isAan) {\n                    self.vuLinks = -42;\n                    self.vuRechts = -42;\n                } else if (self.bron === 'tape') {\n                    var tPlayer = self.$refs.tapePlayer;\n                    if (self.tapePlaying && tPlayer && !tPlayer.paused && !tPlayer.ended && self.analyserL) {\n                        self.analyserL.getByteTimeDomainData(self.dataArrayL);\n                        self.analyserR.getByteTimeDomainData(self.dataArrayR);\n                        var piekL = 0, piekR = 0;\n                        for (var i = 0; i < self.dataArrayL.length; i++) {\n                            var vL = Math.abs(self.dataArrayL[i] - 128);\n                            var vR = Math.abs(self.dataArrayR[i] - 128);\n                            if (vL > piekL) piekL = vL;\n                            if (vR > piekR) piekR = vR;\n                        }\n                        var schaal = (self.volume / 100);\n                        self.vuLinks = piekL > 1 ? (-42 + Math.min(80, (piekL / 90) * 80 * (0.4 + 0.6 * schaal))) : -42;\n                        self.vuRechts = piekR > 1 ? (-42 + Math.min(80, (piekR / 90) * 80 * (0.4 + 0.6 * schaal))) : -42;\n                    } else {\n                        self.vuLinks = -42;\n                        self.vuRechts = -42;\n                    }\n                } else if (self.bron === 'tuner') {\n                    if (self.radioPlaying) {\n                        self.signalNeedle = 22 + (Math.random() * 6 - 3);\n                        self.tuningNeedle = (Math.random() * 3 - 1.5);\n                        var basis = -35 + (self.volume / 100) * 45;\n                        self.vuLinks = Math.min(38, Math.max(-40, basis + (Math.random() * 24 - 12)));\n                        self.vuRechts = Math.min(38, Math.max(-40, basis + (Math.random() * 24 - 12)));\n                    } else {\n                        self.signalNeedle = -25;\n                        self.tuningNeedle = -15;\n                        self.vuLinks = -42;\n                        self.vuRechts = -42;\n                    }\n                }\n                self.animFrame = requestAnimationFrame(loop);\n            }\n            this.animFrame = requestAnimationFrame(loop);\n        }\n    },\n    mounted() {\n        this.updateKlok();\n        this.klokTimer = setInterval(this.updateKlok, 1000);\n        this.startMeterLoop();\n        this.houdSchermWakker();\n    },\n    beforeUnmount() {\n        clearInterval(this.klokTimer);\n        if (this.animFrame) cancelAnimationFrame(this.animFrame);\n        if (this.audioCtx) this.audioCtx.close();\n        this.stopDrag();\n    }\n}\n</script>\n\n<style scoped>\n.marantz-combo-chassis {\n    background: linear-gradient(180deg, #e2e5ea 0%, #cbd1d8 48%, #b8c0c9 100%);\n    border: 4px solid #334155;\n    border-radius: 14px;\n    padding: 12px 18px;\n    color: #0f172a;\n    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n    box-shadow: inset 0 2px 4px rgba(255,255,255,0.85), 0 14px 30px rgba(0,0,0,0.8);\n    user-select: none;\n}\n\n.combo-top-bar {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    margin-bottom: 10px;\n    padding-bottom: 8px;\n    border-bottom: 2px solid rgba(15, 23, 42, 0.2);\n}\n.marantz-logo {\n    font-family: Georgia, 'Times New Roman', serif;\n    font-size: 1.65rem;\n    font-weight: bold;\n    font-style: italic;\n    color: #1e293b;\n    text-shadow: 0 1px 0 rgba(255,255,255,0.8);\n}\n.reg-mark { font-size: 0.7rem; font-style: normal; vertical-align: super; }\n\n.source-selector-group {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    background: rgba(15, 23, 42, 0.08);\n    padding: 4px 10px;\n    border-radius: 8px;\n    border: 1px solid rgba(15, 23, 42, 0.25);\n}\n.selector-caption {\n    font-size: 0.68rem;\n    font-weight: 900;\n    letter-spacing: 1px;\n    color: #334155;\n    margin-right: 4px;\n}\n.source-btn {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    padding: 6px 14px;\n    border-radius: 5px;\n    border: 2px solid #475569;\n    background: linear-gradient(180deg, #f8fafc, #94a3b8);\n    color: #1e293b;\n    font-size: 0.78rem;\n    font-weight: 800;\n    letter-spacing: 1px;\n    cursor: pointer;\n    box-shadow: 0 3px 5px rgba(0,0,0,0.3);\n    transition: all 0.15s ease;\n}\n.source-btn.active {\n    transform: translateY(2px);\n    background: linear-gradient(180deg, #cbd5e1, #94a3b8);\n    border-color: #0284c7;\n    color: #0f172a;\n    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);\n}\n.src-led {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: #475569;\n}\n.source-btn.active .src-led {\n    background: #00e5ff;\n    box-shadow: 0 0 8px #00e5ff;\n}\n\n.top-right-info {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n}\n.engraved-pill {\n    background: rgba(15, 23, 42, 0.08);\n    border: 1px solid rgba(15, 23, 42, 0.2);\n    padding: 4px 10px;\n    border-radius: 14px;\n    font-size: 0.85rem;\n    color: #1e293b;\n}\n.main-power-btn {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n    padding: 6px 12px;\n    background: linear-gradient(180deg, #f8fafc, #94a3b8);\n    border: 2px solid #475569;\n    border-radius: 5px;\n    cursor: pointer;\n    font-weight: 900;\n    font-size: 0.75rem;\n    box-shadow: 0 3px 5px rgba(0,0,0,0.3);\n}\n.main-power-btn.pressed { transform: translateY(2px); }\n.pwr-led { width: 9px; height: 9px; border-radius: 50%; background: #334155; }\n.main-power-btn.pressed .pwr-led { background: #ef4444; box-shadow: 0 0 8px #ef4444; }\n\n.dial-bezel {\n    background: #090d16;\n    border: 4px solid #1e293b;\n    border-radius: 10px;\n    padding: 6px;\n    margin-bottom: 12px;\n}\n.dial-glass {\n    display: flex;\n    height: 132px;\n    background: radial-gradient(ellipse at center, #0369a1 0%, #075985 45%, #082f49 100%);\n    border-radius: 6px;\n    overflow: hidden;\n    position: relative;\n}\n.system-off .dial-glass { background: #060a12; }\n.meters-cluster {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    padding: 10px;\n    background: rgba(2, 12, 27, 0.45);\n    border-right: 2px solid rgba(186, 230, 253, 0.25);\n}\n.marantz-meter {\n    width: 110px;\n    height: 80px;\n    background: radial-gradient(circle at bottom, #0284c7 0%, #0c4a6e 80%, #082f49 100%);\n    border: 2px solid #38bdf8;\n    border-radius: 6px;\n}\n.system-off .marantz-meter { background: #070c14; border-color: #1e293b; }\n.meter-svg { width: 100%; height: 100%; }\n.stereo-indicator {\n    writing-mode: vertical-rl;\n    text-orientation: upright;\n    font-size: 0.65rem;\n    font-weight: 900;\n    padding: 6px 4px;\n    border-radius: 4px;\n    background: #1e1b18;\n    color: #451a1a;\n    border: 1px solid #334155;\n}\n.stereo-indicator.lit {\n    background: #7f1d1d;\n    color: #ffffff;\n    border-color: #ff5252;\n    box-shadow: 0 0 12px #ff1744;\n}\n.frequency-window {\n    flex: 1;\n    position: relative;\n    padding: 8px 18px;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n}\n.fm-band-label { font-size: 0.72rem; font-weight: 800; color: #7dd3fc; letter-spacing: 2px; }\n.ruler-ticks {\n    height: 10px;\n    background-image: repeating-linear-gradient(to right, #e0f2fe 0px, #e0f2fe 2px, transparent 2px, transparent 14px);\n    opacity: 0.8;\n}\n.ruler-numbers {\n    display: flex;\n    justify-content: space-between;\n    font-size: 0.82rem;\n    font-weight: 800;\n    color: #ffffff;\n    margin-top: 2px;\n}\n.dial-stations { display: flex; justify-content: space-between; align-items: flex-end; z-index: 2; }\n.dial-station-mark { display: flex; flex-direction: column; align-items: center; cursor: pointer; color: #bae6fd; }\n.dial-station-mark.active { color: #ffffff; transform: scale(1.12); text-shadow: 0 0 10px #ffffff; }\n.st-freq { font-size: 0.65rem; opacity: 0.8; }\n.st-name { font-size: 0.82rem; font-weight: 700; }\n.system-off .ruler-numbers, .system-off .dial-station-mark, .system-off .fm-band-label { color: #1e293b; text-shadow: none; }\n.marantz-pointer {\n    position: absolute; top: 4px; bottom: 4px; width: 4px;\n    background: #ff3d00; box-shadow: 0 0 14px #ff3d00; z-index: 4; transition: left 0.12s ease-out;\n}\n.system-off .marantz-pointer { background: #451a1a; box-shadow: none; }\n\n.aluminum-deck {\n    display: flex; align-items: center; justify-content: space-between; gap: 20px;\n    padding: 6px 16px; margin-bottom: 12px;\n}\n.engraved-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 1.5px; color: #1e293b; }\n.engraved-sub { font-size: 0.82rem; font-weight: 700; color: #0f172a; }\n.gyro-section { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }\n.gyro-wheel-housing {\n    width: 320px; height: 42px; background: #0f172a; border: 3px solid #475569; border-radius: 8px;\n    padding: 4px 8px; cursor: ew-resize; display: flex; align-items: center;\n}\n.gyro-wheel {\n    width: 100%; height: 100%; border-radius: 4px;\n    background-image: repeating-linear-gradient(to right, #64748b 0px, #f1f5f9 3px, #334155 6px, #1e293b 9px);\n    background-size: 18px 100%; position: relative;\n}\n.gyro-sheen { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(255,255,255,0.25) 50%, rgba(0,0,0,0.65) 100%); }\n\n.volume-section { display: flex; flex-direction: column; align-items: center; }\n.knob-dial-container { position: relative; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }\n.knob-scale-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }\n.marantz-knob {\n    width: 88px; height: 88px; border-radius: 50%;\n    background: radial-gradient(circle at 35% 35%, #f8fafc 0%, #cbd5e1 60%, #64748b 100%);\n    border: 3px solid #334155; box-shadow: 0 8px 16px rgba(0,0,0,0.55); cursor: ns-resize; z-index: 2;\n}\n.knob-rotor { width: 100%; height: 100%; position: relative; }\n.knob-line { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 4px; height: 22px; background: #0f172a; border-radius: 2px; }\n\n.media-footer {\n    display: flex; gap: 16px; background: #111827; border: 2px solid #334155;\n    border-radius: 12px; padding: 10px 16px; color: #f8fafc;\n}\n.footer-logo-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-right: 14px; border-right: 1px solid #334155; min-width: 110px; }\n.logo-frame { width: 78px; height: 78px; border-radius: 10px; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px; }\n.footer-logo-img { width: 100%; height: 100%; object-fit: contain; }\n.footer-logo-fallback { color: #0f172a; font-weight: 900; font-size: 0.85rem; text-align: center; }\n.footer-station-title { font-size: 0.85rem; font-weight: 700; color: #38bdf8; }\n.footer-now-playing { flex: 1; display: flex; align-items: center; gap: 14px; }\n.footer-album-box { width: 92px; height: 92px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #090d16; border: 2px solid #38bdf8; }\n.footer-album-img { width: 100%; height: 100%; object-fit: cover; }\n.footer-album-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }\n.footer-badge { font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; color: #38bdf8; }\n.footer-song-title { font-size: 1.15rem; font-weight: 700; color: #ffffff; line-height: 1.3; margin-top: 4px; }\n.footer-vu-panel { display: flex; gap: 10px; padding-left: 14px; border-left: 1px solid #334155; align-items: center; }\n\n.deck-faceplate { display: flex; gap: 18px; align-items: stretch; margin-bottom: 12px; }\n.cassette-bay {\n    flex: 1.3; position: relative; min-height: 230px; background: #0b0e14; border: 3px solid #334155;\n    border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;\n}\n.deck-well { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 12px; background: radial-gradient(ellipse at center, #1e2430 0%, #090b10 85%); }\n.well-lamp { position: absolute; width: 65%; height: 45%; background: radial-gradient(ellipse at center, rgba(255, 193, 7, 0.35) 0%, transparent 75%); pointer-events: none; z-index: 1; }\n.realistic-cassette-svg { width: 100%; max-width: 340px; height: auto; z-index: 2; }\n.svg-reel-spin { animation: spinCassetteReel 2.5s linear infinite; }\n@keyframes spinCassetteReel { 100% { transform: rotate(-360deg); } }\n.marantz-door-frame {\n    position: absolute; inset: 0; z-index: 4; pointer-events: none;\n    border-top: 26px solid #cbd1d8; border-bottom: 30px solid #b8c0c9;\n    border-left: 18px solid #c4cbd3; border-right: 18px solid #c4cbd3;\n    box-shadow: inset 0 0 0 3px #1e293b, inset 0 4px 12px rgba(0,0,0,0.85);\n}\n.door-top-trim { position: absolute; top: -21px; left: 6px; right: 6px; display: flex; justify-content: space-between; font-size: 0.65rem; font-weight: 900; color: #1e293b; }\n.door-bottom-trim { position: absolute; bottom: -23px; left: 0; right: 0; text-align: center; font-size: 0.62rem; font-weight: 800; color: #1e293b; }\n.door-glass-window { width: 100%; height: 100%; position: relative; box-shadow: inset 0 0 14px rgba(0,0,0,0.9); }\n.glass-glare { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, transparent 45%); }\n\n.center-instrumentation { flex: 1.4; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }\n.counter-and-lamps { display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.08); border: 1px solid rgba(15, 23, 42, 0.25); border-radius: 8px; padding: 6px 12px; }\n.engraved-sm { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.2px; color: #1e293b; }\n.counter-drum-row { display: flex; align-items: center; gap: 8px; }\n.drum-window { background: #090d16; color: #f8fafc; font-family: 'Courier New', monospace; font-size: 1.2rem; font-weight: 900; letter-spacing: 4px; padding: 2px 8px 2px 12px; border: 2px solid #475569; border-radius: 4px; }\n.reset-push-btn { background: linear-gradient(180deg, #f8fafc, #94a3b8); border: 1px solid #475569; border-radius: 4px; font-size: 0.65rem; font-weight: 800; padding: 4px 8px; cursor: pointer; }\n.status-lamps-box { display: flex; flex-direction: column; gap: 3px; }\n.lamp-item { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; color: #334155; }\n.lamp-dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; }\n.lamp-red .lamp-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }\n.lamp-amber .lamp-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }\n.lamp-blue .lamp-dot { background: #0ea5e9; box-shadow: 0 0 6px #0ea5e9; }\n\n.deck-vu-cluster { display: flex; gap: 12px; flex: 1; }\n.marantz-vu-box, .orange-vu-meter {\n    flex: 1; height: 112px;\n    background: radial-gradient(ellipse at center, #ffe082 0%, #ffa726 45%, #e65100 88%, #4e1d04 100%);\n    border: 2px solid #334155; border-radius: 8px; position: relative; overflow: hidden;\n    box-shadow: inset 0 0 18px rgba(62, 20, 0, 0.75), 0 0 12px rgba(255, 152, 0, 0.35);\n    display: flex; align-items: center; justify-content: center;\n}\n.orange-vu-meter { width: 140px; height: 104px; flex: none; }\n.vu-off { background: radial-gradient(ellipse at center, #2d2016 0%, #17100b 85%, #0a0705 100%); box-shadow: inset 0 0 20px #000000; }\n.vu-meter-svg, .orange-vu-svg { width: 100%; height: 100%; }\n.vu-cap, .orange-vu-pivot {\n    position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);\n    width: 22px; height: 16px; border-radius: 50% 50% 0 0; background: #1e293b; border: 2px solid #64748b;\n}\n\n.marantz-blue-readout {\n    background: radial-gradient(ellipse at center, #0369a1 0%, #082f49 100%);\n    border: 2px solid #1e293b; border-radius: 6px; padding: 6px 12px;\n    display: flex; align-items: center; gap: 10px;\n}\n.readout-tag { font-size: 0.7rem; font-weight: 900; color: #38bdf8; background: rgba(2, 12, 27, 0.6); padding: 2px 8px; border-radius: 4px; }\n.readout-song { font-size: 0.95rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n\n.right-controls-column { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 6px; border-left: 1px solid rgba(15, 23, 42, 0.2); }\n\n.chrome-transport-deck {\n    display: flex; gap: 10px; background: #1e293b; padding: 8px 12px;\n    border-radius: 8px; border: 3px solid #475569;\n}\n.chrome-key {\n    flex: 1; height: 50px; background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 45%, #94a3b8 100%);\n    border: 2px solid #475569; border-radius: 4px; color: #0f172a; font-weight: 900;\n    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;\n    box-shadow: 0 5px 0 #334155; transition: all 0.1s ease;\n}\n.chrome-key:active, .chrome-key.engaged { transform: translateY(4px); box-shadow: 0 1px 0 #334155; }\n.play-btn.engaged { border-color: #16a34a; color: #15803d; }\n.c-icon { font-size: 1.05rem; }\n.c-lbl { font-size: 0.68rem; letter-spacing: 1px; }\n</style>\n",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1020,
+        "y": 220,
+        "wires": [
+            [
+                "5e0450043ad66ffe"
+            ]
+        ]
+    },
+    {
+        "id": "2a0ced3019a7e8f1",
+        "type": "ui-control",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Bij openen pagina",
+        "ui": "ui_base_radio",
+        "events": "connect",
+        "outputs": 1,
+        "actions": [],
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "0c49075c1bf33a64"
+            ]
+        ]
+    },
+    {
+        "id": "896280b7e4d49a5c",
+        "type": "inject",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Laad MP3 lijst",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 240,
+        "wires": [
+            [
+                "0c49075c1bf33a64"
+            ]
+        ]
+    },
+    {
+        "id": "0c49075c1bf33a64",
+        "type": "exec",
+        "z": "11c0980bbc4b7a1c",
+        "command": "ls -1 /home/peter/logos/muziek/*.mp3 2>/dev/null",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "Zoek alle MP3's",
+        "x": 360,
+        "y": 220,
+        "wires": [
+            [
+                "7912dc6a688991ad"
+            ],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "7912dc6a688991ad",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Maak willekeurige afspeellijst",
+        "func": "var regels = msg.payload.split('\\n').filter(function(r) { return r.trim() !== ''; });\nvar nummers = regels.map(function(pad) {\n    var bestandsnaam = pad.split('/').pop();\n    var titel = bestandsnaam.replace(/\\.mp3$/i, '');\n    return {\n        titel: titel,\n        url: '/muziek/' + encodeURIComponent(bestandsnaam)\n    };\n});\n\n// Hussel de lijst willekeurig (Shuffle)\nfor (var i = nummers.length - 1; i > 0; i--) {\n    var j = Math.floor(Math.random() * (i + 1));\n    var temp = nummers[i];\n    nummers[i] = nummers[j];\n    nummers[j] = temp;\n}\n\nreturn {\n    topic: 'playlist',\n    payload: nummers\n};",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 220,
+        "wires": [
+            [
+                "dccc6c45a94d88ae"
+            ]
+        ]
+    },
+    {
+        "id": "1ba92f0243a1ce32",
+        "type": "inject",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Laad zenders",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 320,
+        "wires": [
+            [
+                "eaad8a2be9f815e0"
+            ]
+        ]
+    },
+    {
+        "id": "eaad8a2be9f815e0",
+        "type": "file in",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Lees zenders.json",
+        "filename": "/home/peter/zenders.json",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 350,
+        "y": 320,
+        "wires": [
+            [
+                "15e18ffd0b79d969"
+            ]
+        ]
+    },
+    {
+        "id": "15e18ffd0b79d969",
+        "type": "json",
+        "z": "11c0980bbc4b7a1c",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 510,
+        "y": 320,
+        "wires": [
+            [
+                "3b794cc265f2484e"
+            ]
+        ]
+    },
+    {
+        "id": "3b794cc265f2484e",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Sla lijst op & stuur naar UI",
+        "func": "flow.set('zenders', msg.payload);\n\n// Zet de slider/dial range goed op basis van het aantal zenders\nlet maxIndex = msg.payload.length - 1;\n\nlet msgUI = {\n    topic: 'init',\n    payload: {\n        zenders: msg.payload,\n        index: 0,\n        volume: 50\n    }\n};\n\nreturn msgUI;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 320,
+        "wires": [
+            [
+                "dccc6c45a94d88ae"
+            ]
+        ]
+    },
+    {
+        "id": "5e0450043ad66ffe",
+        "type": "exec",
+        "z": "11c0980bbc4b7a1c",
+        "command": "curl -s -L -H \"Icy-MetaData: 1\"",
+        "addpay": "payload",
+        "append": "| head -c 80000",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "Lees stream data",
+        "x": 610,
+        "y": 140,
+        "wires": [
+            [
+                "d0ad52aef5c9fd5f"
+            ],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "d0ad52aef5c9fd5f",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Filter StreamTitle",
+        "func": "var tekst = msg.payload.toString('latin1');\nvar match = tekst.match(/StreamTitle='([^']+)'/);\n\nif (match && match[1] && match[1].trim() !== '') {\n    return { topic: 'now_playing', payload: '♪ ' + match[1].trim() };\n}\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 830,
+        "y": 140,
+        "wires": [
+            [
+                "4db5f843d8a67b0b"
+            ]
+        ]
+    },
+    {
+        "id": "3ad7acfe978726a9",
+        "type": "inject",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Weer check (elke 15 min)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "900",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 180,
+        "y": 400,
+        "wires": [
+            [
+                "dd384bf785cb3fc7"
+            ]
+        ]
+    },
+    {
+        "id": "dd384bf785cb3fc7",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Zet weer URL (Twijzel)",
+        "func": "msg.url = 'https://data.buienradar.nl/2.0/feed/json';\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 400,
+        "wires": [
+            [
+                "c305011991dcdd77"
+            ]
+        ]
+    },
+    {
+        "id": "c305011991dcdd77",
+        "type": "http request",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Haal weer op",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 630,
+        "y": 400,
+        "wires": [
+            [
+                "cf38903ca2d9f2bf"
+            ]
+        ]
+    },
+    {
+        "id": "cf38903ca2d9f2bf",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Vertaal weer & temp",
+        "func": "try {\n    var stations = msg.payload.actual.stationmeasurements;\n    var gevonden = null;\n    for (var i = 0; i < stations.length; i++) {\n        if (stations[i].stationname && stations[i].stationname.indexOf('Leeuwarden') !== -1) {\n            gevonden = stations[i];\n            break;\n        }\n    }\n    if (gevonden) {\n        var temp = gevonden.temperature.toFixed(1) + ' °C';\n        var beschrijving = gevonden.weatherdescription || 'Bewolkt';\n        var icoon = '☁';\n        var descLower = beschrijving.toLowerCase();\n\n        if (descLower.indexOf('zon') !== -1 || descLower.indexOf('helder') !== -1) icoon = '☀';\n        else if (descLower.indexOf('licht bewolkt') !== -1 || descLower.indexOf('half bewolkt') !== -1) icoon = '⛅';\n        else if (descLower.indexOf('regen') !== -1 || descLower.indexOf('bui') !== -1) icoon = '🌧';\n        else if (descLower.indexOf('mist') !== -1) icoon = '🌫';\n        else if (descLower.indexOf('sneeuw') !== -1) icoon = '❄';\n\n        return {\n            topic: 'weer',\n            payload: {\n                plaats: 'TWIJZEL',\n                tekst: icoon + ' ' + beschrijving,\n                temp: temp\n            }\n        };\n    }\n} catch (e) {}\nreturn null;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 400,
+        "wires": [
+            [
+                "dccc6c45a94d88ae"
+            ]
+        ]
+    },
+    {
+        "id": "f68a925e910cb0ef",
+        "type": "ui-control",
+        "z": "11c0980bbc4b7a1c",
+        "name": "",
+        "ui": "ui_base_radio",
+        "events": "change",
+        "outputs": 1,
+        "inputMode": "payload",
+        "actions": [],
+        "x": 160,
+        "y": 360,
+        "wires": [
+            [
+                "eaad8a2be9f815e0",
+                "dd384bf785cb3fc7"
+            ]
+        ]
+    },
+    {
+        "id": "4db5f843d8a67b0b",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Zoek albumhoes URL",
+        "func": "if (msg.topic === 'now_playing' && msg.payload) {\n    var zoektekst = msg.payload.replace('♪ ', '').trim();\n    msg.titelTekst = msg.payload;\n    var basis = 'https://' + 'itunes.' + 'apple.com' + '/search?term=';\n    msg.url = basis + encodeURIComponent(zoektekst) + '&media=music&limit=1';\n    return msg;\n}\nreturn null;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 60,
+        "wires": [
+            [
+                "c696374403db2357"
+            ]
+        ]
+    },
+    {
+        "id": "c696374403db2357",
+        "type": "http request",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Haal plaatje op (iTunes)",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 650,
+        "y": 60,
+        "wires": [
+            [
+                "d33c2d66b49c27c7"
+            ]
+        ]
+    },
+    {
+        "id": "d33c2d66b49c27c7",
+        "type": "function",
+        "z": "11c0980bbc4b7a1c",
+        "name": "Combineer titel & hoes",
+        "func": "var afbeelding = '';\ntry {\n    if (msg.payload && msg.payload.results && msg.payload.results.length > 0) {\n        afbeelding = msg.payload.results[0].artworkUrl100.replace('100x100bb', '400x400bb');\n    }\n} catch (e) {}\n\nreturn {\n    topic: 'now_playing_card',\n    payload: {\n        titel: msg.titelTekst,\n        afbeelding: afbeelding\n    }\n};",
+        "outputs": 1,
+        "x": 900,
+        "y": 60,
+        "wires": [
+            [
+                "dccc6c45a94d88ae"
+            ]
+        ]
+    },
+    {
+        "id": "ef7b0cdeca2f55cd",
+        "type": "ui-group",
+        "name": "Group Name",
+        "page": "c6c61755c238c4ce",
+        "width": "12",
+        "height": "6",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "ui_base_radio",
+        "type": "ui-base",
+        "name": "marantz",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "none",
+        "titleBarStyle": "hidden",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 5,
+        "showDisconnectNotification": true,
+        "allowInstall": true,
+        "allowDebugView": true
+    },
+    {
+        "id": "c6c61755c238c4ce",
+        "type": "ui-page",
+        "name": "Page Name",
+        "ui": "ui_base_radio",
+        "path": "/Marantz",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "ui_theme_radio",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "ui_theme_radio",
+        "type": "ui-theme",
+        "name": "Vintage Hout",
+        "colors": {
+            "surface": "#261610",
+            "primary": "#ff9800",
+            "bgPage": "#140a07",
+            "groupBg": "#261610",
+            "groupOutline": "#5d4037"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "12px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "e857608f1d3dfe76",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.41.0"
+        }
+    }
+]
